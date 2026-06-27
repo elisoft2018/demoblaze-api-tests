@@ -1,0 +1,28 @@
+Conclusiones y Hallazgos del Proyecto de Automatización Demoblaze
+
+Durante el desarrollo de este proyecto de automatización de APIs con Karate DSL, JUnit 5 y Gradle, se identificaron y resolvieron varios puntos clave:
+
+1.  **Compatibilidad de Versiones (Java, Gradle, Karate)**:
+    *   **Hallazgo**: El uso de Java 22 con Gradle 9.3.0 generó errores de ejecución relacionados con la carga de JUnit Platform. Esto se debe a que Gradle 9.3.0 es una versión muy reciente y experimental, y Java 22 introduce cambios que requieren adaptaciones específicas en las herramientas de construcción y testing.
+    *   **Solución**: Se optó por degradar Gradle a la versión 8.8, que ofrece una mayor estabilidad y compatibilidad con Java 22 y las dependencias de JUnit 5 y Karate. Se ajustaron las versiones de las dependencias de JUnit 5 (5.10.2) para asegurar su correcto funcionamiento.
+
+2.  **Configuración de Recursos en Gradle**:
+    *   **Hallazgo**: Por defecto, Gradle no incluye archivos no-Java (como `.feature` y `karate-config.js`) del directorio `src/test/java` en el classpath de las pruebas. Esto provocaba que Karate no encontrara los archivos de prueba ni la configuración global.
+    *   **Solución**: Se añadió una configuración `sourceSets` en `build.gradle` para incluir explícitamente `src/test/java` como directorio de recursos, excluyendo los archivos `.java`.
+
+3.  **Ejecución y Reportes de Pruebas**:
+    *   **Hallazgo**: La configuración inicial del runner de Karate (`@Karate.Test`) no generaba reportes HTML de forma automática ni ofrecía una integración directa con Allure.
+    *   **Solución**:
+        *   Se modificó la clase `DemoblazeTest.java` para usar un runner de JUnit 5 más explícito (`Runner.path("classpath:demoblaze").parallel(1)`) que permite mayor control sobre la ejecución y la generación de reportes.
+        *   Se implementó una tarea `doLast` en `build.gradle` para abrir automáticamente el reporte HTML de Karate (`karate-summary.html`) en el navegador predeterminado al finalizar la ejecución de las pruebas.
+        *   Se integró Allure Reports mediante el plugin `io.qameta.allure` y sus dependencias, permitiendo la generación de reportes visuales avanzados con el comando `./gradlew allureServe`.
+
+4.  **Validaciones Específicas de la API**:
+    *   **Hallazgo**: La API de Demoblaze para el endpoint de login devuelve el token de autenticación como una cadena de texto plano (`"Auth_token: <token>"`) y no como un objeto JSON con una propiedad `Auth_token`.
+    *   **Solución**: Se ajustó la validación en `Login.feature` para usar `match response contains 'Auth_token:'` en lugar de `match response.Auth_token == '#string'`, adaptándose a la respuesta real de la API.
+
+5.  **Documentación del Proyecto**:
+    *   **Hallazgo**: La necesidad de una guía clara para la configuración y ejecución del proyecto.
+    *   **Solución**: Se creó un archivo `README.md` detallado que cubre los requisitos previos, la estructura del proyecto, los pasos de configuración, la ejecución de pruebas y la generación de reportes.
+
+En resumen, el proyecto ha evolucionado para ser una solución de automatización robusta y bien configurada, capaz de ejecutar pruebas de API de manera eficiente, generar reportes comprensibles y ser fácilmente mantenible por otros desarrolladores.

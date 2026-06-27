@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'io.qameta.allure' version '2.11.2'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Karate 1.5.2
+    testImplementation 'io.karatelabs:karate-junit5:1.5.2'
+
+    // JUnit 5
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+
+    // Allure
+    testImplementation 'io.qameta.allure:allure-junit5:2.25.0'
+}
+
+allure {
+    report {
+        version.set("2.25.0")
+    }
+    adapter {
+        aspectjVersion.set("1.9.22")
+        autoconfigure.set(true)
+    }
+}
+
+sourceSets {
+    test {
+        resources {
+            srcDir 'src/test/java'
+            exclude '**/*.java'
+        }
+    }
+}
+
+test {
+    useJUnitPlatform()
+
+    systemProperty 'allure.results.directory', "${buildDir}/allure-results"
+
+    testLogging {
+        events "passed", "skipped", "failed", "standardOut", "standardError"
+        showStandardStreams = true
+        exceptionFormat "full"
+    }
+
+    // ABRIR REPORTE AUTOMÁTICAMENTE
+    doLast {
+        def reportFile = file("${buildDir}/karate-reports/karate-summary.html")
+        if (reportFile.exists()) {
+            println ">>> Abriendo reporte de Karate: ${reportFile.toURI()}"
+            java.awt.Desktop.getDesktop().browse(reportFile.toURI())
+        } else {
+            println ">>> No se encontró el reporte en: ${reportFile.absolutePath}"
+        }
+    }
+}
